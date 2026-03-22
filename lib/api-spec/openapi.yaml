@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI Skill Gap Analyzer API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: resume
+    description: Resume analysis operations
+  - name: jobs
+    description: Job role operations
 paths:
   /healthz:
     get:
@@ -24,6 +27,129 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /resume/analyze:
+    post:
+      operationId: analyzeResume
+      tags: [resume]
+      summary: Analyze resume
+      description: Upload and analyze a resume for skill gaps
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                jobRole:
+                  type: string
+                  description: Target job role
+              required:
+                - file
+                - jobRole
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeAnalysisResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /resume/analyses:
+    get:
+      operationId: listAnalyses
+      tags: [resume]
+      summary: List past analyses
+      description: Get all previous resume analysis results
+      responses:
+        "200":
+          description: List of analyses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AnalysisSummary"
+
+  /resume/analyses/{id}:
+    get:
+      operationId: getAnalysis
+      tags: [resume]
+      summary: Get analysis by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analysis detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeAnalysisResult"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteAnalysis
+      tags: [resume]
+      summary: Delete analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /jobs/roles:
+    get:
+      operationId: listJobRoles
+      tags: [jobs]
+      summary: List available job roles
+      description: Get all supported job roles for skill gap analysis
+      responses:
+        "200":
+          description: List of job roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JobRole"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +160,226 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    DeleteResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success
+
+    SkillGap:
+      type: object
+      properties:
+        skill:
+          type: string
+        priority:
+          type: string
+          enum: [high, medium, low]
+        description:
+          type: string
+      required:
+        - skill
+        - priority
+        - description
+
+    LearningResource:
+      type: object
+      properties:
+        title:
+          type: string
+        provider:
+          type: string
+        url:
+          type: string
+        level:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        skill:
+          type: string
+        duration:
+          type: string
+      required:
+        - title
+        - provider
+        - url
+        - level
+        - skill
+        - duration
+
+    ATSFeedback:
+      type: object
+      properties:
+        score:
+          type: integer
+        issues:
+          type: array
+          items:
+            type: string
+        suggestions:
+          type: array
+          items:
+            type: string
+        keywordsFound:
+          type: array
+          items:
+            type: string
+        keywordsMissing:
+          type: array
+          items:
+            type: string
+      required:
+        - score
+        - issues
+        - suggestions
+        - keywordsFound
+        - keywordsMissing
+
+    ResumeSection:
+      type: object
+      properties:
+        skills:
+          type: array
+          items:
+            type: string
+        experience:
+          type: array
+          items:
+            type: string
+        education:
+          type: array
+          items:
+            type: string
+        projects:
+          type: array
+          items:
+            type: string
+        tools:
+          type: array
+          items:
+            type: string
+        actionVerbs:
+          type: array
+          items:
+            type: string
+      required:
+        - skills
+        - experience
+        - education
+        - projects
+        - tools
+        - actionVerbs
+
+    ResumeAnalysisResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        jobRole:
+          type: string
+        fileName:
+          type: string
+        careerReadinessScore:
+          type: integer
+        matchPercentage:
+          type: number
+        resumeSections:
+          $ref: "#/components/schemas/ResumeSection"
+        matchedSkills:
+          type: array
+          items:
+            type: string
+        missingSkills:
+          type: array
+          items:
+            type: string
+        skillGaps:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkillGap"
+        atsFeedback:
+          $ref: "#/components/schemas/ATSFeedback"
+        aiResumeFeedback:
+          type: string
+        actionVerbSuggestions:
+          type: array
+          items:
+            type: string
+        learningRoadmap:
+          type: array
+          items:
+            $ref: "#/components/schemas/LearningResource"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - jobRole
+        - fileName
+        - careerReadinessScore
+        - matchPercentage
+        - resumeSections
+        - matchedSkills
+        - missingSkills
+        - skillGaps
+        - atsFeedback
+        - aiResumeFeedback
+        - actionVerbSuggestions
+        - learningRoadmap
+        - createdAt
+
+    AnalysisSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        jobRole:
+          type: string
+        fileName:
+          type: string
+        careerReadinessScore:
+          type: integer
+        matchPercentage:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - jobRole
+        - fileName
+        - careerReadinessScore
+        - matchPercentage
+        - createdAt
+
+    JobRole:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        requiredSkills:
+          type: array
+          items:
+            type: string
+        niceToHaveSkills:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - title
+        - description
+        - requiredSkills
+        - niceToHaveSkills

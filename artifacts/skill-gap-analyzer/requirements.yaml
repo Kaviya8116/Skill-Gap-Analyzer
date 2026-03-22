@@ -1,0 +1,17 @@
+packages:
+  "framer-motion": "For page transitions and smooth UI animations"
+  "recharts": "For the career readiness gauge and skill match charts in the dashboard"
+  "react-dropzone": "For the drag-and-drop resume upload experience"
+  "date-fns": "For formatting history dates"
+
+images:
+  - path: "artifacts/skill-gap-analyzer/public/images/hero-bg.png"
+    description: "Abstract modern geometric gradient mesh background in deep blue, indigo, and violet tones, corporate AI technology feel, clean, highly polished, premium"
+    aspect_ratio: "16:9"
+  - path: "artifacts/skill-gap-analyzer/public/images/empty-history.png"
+    description: "Minimalist 3D illustration of an empty folder with a magnifying glass floating, soft lighting, clean white and light blue color palette, isolated on transparent background"
+    aspect_ratio: "1:1"
+
+notes:
+  - using @workspace/api-client-react for all API interactions as specified in implementation notes
+  - File upload utilizes native File objects passed to the generated API client which wraps them in FormData
